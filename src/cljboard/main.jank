@@ -1,0 +1,32 @@
+(ns cljboard.main
+  (:include "gtk/gtk.h"))
+
+(cpp/raw "void activate (GtkApplication* app, gpointer user_data){
+            GtkWidget *window;
+          
+            window = gtk_application_window_new (app);
+            gtk_window_set_title (GTK_WINDOW (window), \"Window\");
+            gtk_window_set_default_size (GTK_WINDOW (window), 200, 200);
+            gtk_window_present (GTK_WINDOW (window));
+          }")
+
+(cpp/raw "void connect(GtkApplication *app){
+            g_signal_connect (app, \"activate\", G_CALLBACK (activate), NULL);
+          }")
+
+(cpp/raw "void run(GtkApplication * app){
+            g_application_run (G_APPLICATION (app), 0, 0);
+          }")
+
+
+
+(defn -main [& args]
+  (let [app (cpp/gtk_application_new "org.gtk.example" cpp/G_APPLICATION_DEFAULT_FLAGS)]
+
+    (cpp/connect app)
+
+    #_(cpp/raw "g_signal_connect (app, \"activate\", G_CALLBACK (activate), NULL);") 
+    #_(cpp/g_signal_connect app "activate", (cpp/G_CALLBACK activate), 0) 
+    #_(cpp/g_signal_connect_data app "activate" (cpp/cast cpp/GCallback cpp/nullptr) cpp/nullptr cpp/nullptr 0)
+
+    (cpp/run app)))
