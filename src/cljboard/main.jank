@@ -23,10 +23,17 @@
 (defn -main [& args]
   (let [app (cpp/gtk_application_new "org.gtk.example" cpp/G_APPLICATION_DEFAULT_FLAGS)]
 
+    ; Unclear why this works. Looks like Jank does the `app` conversion for us.
     (cpp/connect app)
 
-    #_(cpp/raw "g_signal_connect (app, \"activate\", G_CALLBACK (activate), NULL);") 
+    ; Now Jank does not do the `app` conversion. Unclear how I can do it manually. 
+    #_(cpp/raw "g_signal_connect (app, \"activate\", G_CALLBACK (activate), NULL);")
+
+    ; Jank does not yet support macros. g_signal_connect and G_CALLBACK are macros.    
     #_(cpp/g_signal_connect app "activate", (cpp/G_CALLBACK activate), 0) 
-    #_(cpp/g_signal_connect_data app "activate" (cpp/cast cpp/GCallback cpp/nullptr) cpp/nullptr cpp/nullptr 0)
+
+    ; Manually resolving the macros. But still not working.
+    ; No idea how to convert all these things.
+    #_(cpp/g_signal_connect_data app "activate" (cpp/cast cpp/GCallback activate) cpp/nullptr cpp/nullptr 0)
 
     (cpp/run app)))
